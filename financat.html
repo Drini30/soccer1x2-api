@@ -2121,6 +2121,8 @@ const REGJISTRI = {
       dita_pageses: {tip: 'dite', eti: 'Dita e pageses'},
       llogaria_id: {tip: 'llogari', eti: 'Paguhet nga'},
       domosdoshmeria: {...DOMOSDOSHMERIA, param: 1},
+      data_fillimit: {tip: 'date', param: sot, jo_bosh: true,
+                      eti: 'Pagesa e pare (p.sh. qeraja e radhes me 20 janar)'},
       data_mbarimit: {tip: 'date', eti: 'Mbaron me (opsionale)'},
       shenime: {tip: 'text', eti: 'Shenime'},
     },
@@ -2491,7 +2493,9 @@ async function ruajRreshtin(){
     const vlera = v.value.trim();
     // Gjate ndryshimit, nje fushe e zbrazur do te thote "hiqe vleren" —
     // gjate shtimit do te thote "lere parazgjedhjen e bazes".
-    if (vlera === ''){ if (po_ndryshon) trupi[emri] = null; continue; }
+    // Disa fusha s'mund te jene bosh ne baze (data e fillimit): aty bosh do
+    // te thote "mos e prek".
+    if (vlera === ''){ if (po_ndryshon && !f.jo_bosh) trupi[emri] = null; continue; }
     if (f.tip === 'biznes' || f.tip === 'person'){
       trupi[emri] = Number(vlera) || null; continue;
     }

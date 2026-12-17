@@ -835,6 +835,26 @@ def vlereso_investimet(g: Dict[str, Any], c: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _plani_vlen_me(p: dict, dita: date) -> bool:
+    """A eshte plani ne fuqi ne kete date: jo para fillimit, jo pas mbarimit."""
+    fillimi = _dat(p.get("data_fillimit"))
+    mbarimi = _dat(p.get("data_mbarimit"))
+    if fillimi and dita < fillimi:
+        return False
+    if mbarimi and dita > mbarimi:
+        return False
+    return True
+
+
+def _dita_e_pare_pas(dita: int, nga: date) -> date:
+    """Dita {dita} e muajit, e para qe bie ne {nga} ose pas saj."""
+    d = _dita_e_muajit(dita, nga.year, nga.month)
+    if d >= nga:
+        return d
+    pas = _shto_muaj(nga, 1)
+    return _dita_e_muajit(dita, pas.year, pas.month)
+
+
 def _plani_ne_dritare(p: dict, nga: date, deri: date, c: Dict[str, Any]) -> float:
     """Sa kushton nje plan brenda nje dritareje [nga, deri)."""
     fillimi = _dat(p.get("data_fillimit")) or nga
@@ -2027,6 +2047,10 @@ def llogarit_te_liren(g: Dict[str, Any], c: Dict[str, Any], bil: Dict[str, Any],
         dita_e_pageses = _dita_e_muajit(dita, sot.year, sot.month)
         if not (sot <= dita_e_pageses <= deri):
             continue
+        # "Qeraja e radhes eshte me 20 janar": nje plan qe nis me vone (ose
+        # ka mbaruar) nuk e ze paren e ketij muaji.
+        if not _plani_vlen_me(p, dita_e_pageses):
+            continue
         if _eshte_regjistruar(g, "plani_id", p.get("id"), sot.year, sot.month):
             continue
         vlera = kthe(p.get("shuma"), p.get("monedha"), c)
@@ -2302,7 +2326,10 @@ def levizja_e_radhes(g: Dict[str, Any], c: Dict[str, Any],
             d = _dita_e_muajit(dita, viti, muaji)
         else:
             d = _dita_tjeter(int(_num(p.get("dita_pageses"), 0)))
-        if not d:
+            fillimi = _dat(p.get("data_fillimit"))
+            if d and fillimi and d < fillimi:
+                d = _dita_e_pare_pas(int(_num(p.get("dita_pageses"), 0)), fillimi)
+        if not d or not _plani_vlen_me(p, d):
             continue
         kandidatet.append({
             "emri": p.get("emri"),
