@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+requests
+scikit-learn
+xgboost
+joblib
+numpy
+scipy
+pandas
+anthropic
+tzdata

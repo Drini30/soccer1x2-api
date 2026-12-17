@@ -1,0 +1,5 @@
+# Netlify: New site -> Import from Git -> this repository. No build step:
+# the site is one static page plus its assets in frontend/.
+[build]
+  publish = "frontend"
+  command = ""
